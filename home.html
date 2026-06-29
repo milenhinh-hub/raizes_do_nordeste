@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Sabor Caseiro</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#f1f8f4;
+    color:#1f3d2b;
+    overflow-x:hidden;
+}
+
+.topo{
+    background:#1f7a4d;
+    color:white;
+    text-align:center;
+    padding:40px 20px;
+}
+
+.produtos{
+    width:90%;
+    margin:30px auto;
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(190px, 1fr));
+    gap:20px;
+}
+
+.produto{
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    text-align:center;
+    box-shadow:0 6px 18px rgba(0,0,0,.12);
+}
+
+.produto-img{
+    width:100%;
+    height:150px;
+    object-fit:cover;
+    border-radius:12px;
+    margin-bottom:15px;
+}
+
+.produto h3{
+    color:#1f7a4d;
+    margin-bottom:10px;
+}
+
+.produto p{
+    color:#555;
+    margin-bottom:10px;
+}
+
+.preco{
+    display:block;
+    color:#1f7a4d;
+    font-weight:bold;
+    font-size:20px;
+    margin-bottom:15px;
+}
+
+button{
+    border:none;
+    cursor:pointer;
+}
+
+.produto button,
+.btn-finalizar{
+    width:100%;
+    padding:12px;
+    border-radius:10px;
+    background:#1f7a4d;
+    color:white;
+    font-size:15px;
+}
+
+.produto button:hover,
+.btn-finalizar:hover{
+    background:#155c39;
+}
+
+/* BOTÃO CARRINHO */
+
+.carrinho-btn{
+    position:fixed;
+    top:20px;
+    right:20px;
+    width:65px;
+    height:65px;
+    border-radius:50%;
+    background:#1f7a4d;
+    color:white;
+    font-size:28px;
+    z-index:1001;
+    box-shadow:0 6px 15px rgba(0,0,0,.25);
+}
+
+.contador{
+    position:absolute;
+    top:-6px;
+    right:-6px;
+    background:#e53935;
+    color:white;
+    width:26px;
+    height:26px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:13px;
+    font-weight:bold;
+}
+
+/* CARRINHO LATERAL */
+
+.carrinho{
+    position:fixed;
+    top:0;
+    right:-410px;
+    width:380px;
+    max-width:95%;
+    height:100vh;
+    background:white;
+    padding:25px;
+    box-shadow:-6px 0 18px rgba(0,0,0,.25);
+    transition:.4s;
+    z-index:1000;
+    overflow-y:auto;
+}
+
+.carrinho.ativo{
+    right:0;
+}
+
+.topo-carrinho{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+    border-bottom:1px solid #ddd;
+    padding-bottom:15px;
+}
+
+.topo-carrinho h2{
+    color:#1f7a4d;
+}
+
+.fechar{
+    background:#e53935;
+    color:white;
+    width:38px;
+    height:38px;
+    border-radius:8px;
+    font-weight:bold;
+}
+
+.item{
+    background:#f1f8f4;
+    padding:12px;
+    border-radius:12px;
+    margin-bottom:10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.total-box{
+    margin-top:20px;
+    background:#e9f7ef;
+    padding:15px;
+    border-radius:15px;
+}
+
+.total-box h3{
+    color:#1f7a4d;
+    margin-bottom:15px;
+}
+
+/* RODAPÉ DIFERENTE */
+
+.rodape{
+    margin-top:60px;
+    background:#143d2a;
+    color:white;
+    padding:35px 20px;
+}
+
+.rodape-conteudo{
+    width:90%;
+    margin:auto;
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+    gap:25px;
+}
+
+.rodape h3{
+    margin-bottom:10px;
+    color:#b8f3d0;
+}
+
+.rodape p{
+    line-height:1.6;
+    color:#e5fff0;
+}
+
+.copy{
+    text-align:center;
+    margin-top:25px;
+    padding-top:15px;
+    border-top:1px solid rgba(255,255,255,.2);
+    color:#ccebd8;
+}
+
+@media(max-width:600px){
+    .carrinho{
+        width:100%;
+        right:-100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<button class="carrinho-btn" onclick="toggleCarrinho()">
+    🛒
+    <span class="contador" id="contador">0</span>
+</button>
+
+<header class="topo">
+    <h1>raizes do nordeste</h1>
+    <p>Cardápio simples com produtos selecionados</p>
+</header>
+
+<section class="produtos">
+
+    <div class="produto">
+        <img src="imagens/bolo de chocolate.png" class="produto-img">
+        <h3>Bolo de Chocolate</h3>
+        <p>Fatia de bolo caseiro.</p>
+        <span class="preco">R$ 8,00</span>
+        <button onclick="adicionar('Bolo de Chocolate', 8)">Adicionar</button>
+    </div>
+
+    <div class="produto">
+        <img src="imagens/cafe.png" class="produto-img">
+        <h3>Café Tradicional</h3>
+        <p>Café passado na hora.</p>
+        <span class="preco">R$ 4,00</span>
+        <button onclick="adicionar('Café Tradicional', 4)">Adicionar</button>
+    </div>
+
+    <div class="produto">
+        <img src="imagens/fanta.png" class="produto-img">
+        <h3>Refrigerante</h3>
+        <p>Lata 350 ml.</p>
+        <span class="preco">R$ 6,00</span>
+        <button onclick="adicionar('Refrigerante', 6)">Adicionar</button>
+    </div>
+
+    <div class="produto">
+        <img src="imagens/salada.png" class="produto-img">
+        <h3>Salada</h3>
+        <p>Salada fresca.</p>
+        <span class="preco">R$ 12,00</span>
+        <button onclick="adicionar('Salada', 12)">Adicionar</button>
+    </div>
+
+    <div class="produto">
+        <img src="imagens/suco natural.png" class="produto-img">
+        <h3>Suco Natural</h3>
+        <p>Feito com frutas.</p>
+        <span class="preco">R$ 7,00</span>
+        <button onclick="adicionar('Suco Natural', 7)">Adicionar</button>
+    </div>
+
+    <div class="produto">
+        <img src="imagens/sanduiche.png" class="produto-img">
+        <h3>Sanduíche Natural</h3>
+        <p>Pão integral e salada.</p>
+        <span class="preco">R$ 15,00</span>
+        <button onclick="adicionar('Sanduíche Natural', 15)">Adicionar</button>
+    </div>
+
+</section>
+
+<div class="carrinho" id="carrinho">
+
+    <div class="topo-carrinho">
+        <h2>Seu Carrinho</h2>
+        <button class="fechar" onclick="toggleCarrinho()">X</button>
+    </div>
+
+    <div id="lista"></div>
+
+    <div class="total-box">
+        <h3>Total: R$ <span id="total">0.00</span></h3>
+
+        <button class="btn-finalizar" onclick="finalizar()">
+            Finalizar Pedido
+        </button>
+    </div>
+
+</div>
+
+<footer class="rodape">
+
+    <div class="rodape-conteudo">
+
+        <div>
+            <h3>Sabor Caseiro</h3>
+            <p>Comidas simples, preparadas com cuidado e pensadas para um atendimento rápido.</p>
+        </div>
+
+        <div>
+            <h3>Funcionamento</h3>
+            <p>Segunda a sábado<br>Das 08h às 20h</p>
+        </div>
+
+        <div>
+            <h3>Contato</h3>
+            <p>Pedidos pelo site<br>Atendimento local</p>
+        </div>
+
+    </div>
+
+    <p class="copy">© 2026 Sabor Caseiro - Projeto acadêmico</p>
+
+</footer>
+
+<script>
+let carrinho = [];
+let total = 0;
+
+function toggleCarrinho(){
+    document.getElementById("carrinho").classList.toggle("ativo");
+}
+
+function adicionar(nome, preco){
+    let produto = carrinho.find(item => item.nome === nome);
+
+    if(produto){
+        produto.quantidade++;
+    }else{
+        carrinho.push({
+            nome: nome,
+            preco: preco,
+            quantidade: 1
+        });
+    }
+
+    atualizarCarrinho();
+}
+
+function aumentar(nome){
+    let produto = carrinho.find(item => item.nome === nome);
+
+    if(produto){
+        produto.quantidade++;
+    }
+
+    atualizarCarrinho();
+}
+
+function diminuir(nome){
+    let produto = carrinho.find(item => item.nome === nome);
+
+    if(!produto){
+        return;
+    }
+
+    if(produto.quantidade > 1){
+        produto.quantidade--;
+    }else{
+        carrinho = carrinho.filter(item => item.nome !== nome);
+    }
+
+    atualizarCarrinho();
+}
+
+function atualizarCarrinho(){
+    let lista = document.getElementById("lista");
+
+    lista.innerHTML = "";
+
+    let quantidadeTotal = 0;
+    let valorTotal = 0;
+
+    carrinho.forEach(item => {
+        quantidadeTotal += item.quantidade;
+        valorTotal += item.preco * item.quantidade;
+
+        lista.innerHTML += `
+            <div class="item">
+                <div>
+                    <strong>${item.nome}</strong><br>
+                    R$ ${item.preco.toFixed(2)}
+                </div>
+
+                <div class="controle">
+                    <button onclick="diminuir('${item.nome}')">-</button>
+                    <span>${item.quantidade}</span>
+                    <button onclick="aumentar('${item.nome}')">+</button>
+                </div>
+            </div>
+        `;
+    });
+
+    total = valorTotal;
+
+    document.getElementById("total").innerText = total.toFixed(2);
+    document.getElementById("contador").innerText = quantidadeTotal;
+}
+
+async function finalizar(){
+    if(carrinho.length === 0){
+        alert("Carrinho vazio.");
+        return;
+    }
+
+    try{
+        const resposta = await fetch("api/pedidos.php", {
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json"
+            },
+            body: JSON.stringify({
+                carrinho: carrinho,
+                total: total
+            })
+        });
+
+        const dados = await resposta.json();
+
+        alert(
+            "Pagamento aprovado!\n\n" +
+            dados.mensagem +
+            "\n\nTotal: R$ " + total.toFixed(2)
+        );
+
+        carrinho = [];
+        total = 0;
+
+        atualizarCarrinho();
+        toggleCarrinho();
+
+    }catch(erro){
+        console.log(erro);
+        alert("Erro ao finalizar pedido.");
+    }
+}
+</script>
+
+</body>
+</html>
